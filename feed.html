@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tubonge - Able Connect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/feed.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar" aria-label="Main navigation">
+        <div class="nav-top">
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu" onclick="toggleMenu()" aria-expanded="false">
+                <div></div><div></div><div></div>
+            </button>
+
+            <!-- LOGO AND TITLE -->
+            <a href="index.html" class="navbar-brand-container">
+                <img src="imgs/logo.png" class="logo-img" alt="Able Connect Logo">
+                <h1 class="navbar-title">Able Connect</h1>
+            </a>
+
+            <div class="auth-links">
+                <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Log in</a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#signupModal">Sign up</a>
+            </div>
+        </div>
+
+        <div class="nav-bottom" id="mobileMenu">
+            <a href="index.html">Home</a>
+            <a href="feed.html">Tubonge</a>
+            <a href="jobs.html">Jobs</a>
+            <a href="medical.html">Medical Services</a>
+            <a href="client-freelance.html">Freelance</a>
+            <a href="client-medical.html">Medical</a>
+        </div>
+    </nav>
+
+    <!-- Feed Section -->
+    <section class="content-section">
+        <div class="container py-5 mt-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h1 class="display-4 mb-4 text-center">Tubonge</h1>
+                    <p class="lead text-center mb-5">Share your thoughts and connect with the community</p>
+
+                    <!-- Create Post -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <form id="postForm">
+                                <div class="mb-3">
+                                    <textarea class="form-control" id="postContent" rows="3" placeholder="What's on your mind?"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="file-upload-container">
+                                        <input type="file" id="postFile" accept="image/*,video/*" class="file-input" multiple>
+                                        <label for="postFile" class="file-upload-btn">
+                                            <i class="bi bi-camera-fill me-2"></i>
+                                            <i class="bi bi-film me-2"></i>
+                                            Add Photos/Videos
+                                        </label>
+                                        <small class="text-muted d-block mt-2">Max 10MB per file. Images and videos only.</small>
+                                    </div>
+                                    <div id="filePreview" class="file-preview mt-3"></div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button type="submit" class="btn btn-primary">Post</button>
+                                    <small class="text-muted">Share your experiences, ask questions, or support others</small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Posts Feed -->
+                    <div id="postsFeed">
+                        <!-- Posts will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login to Able Connect</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="userType" class="form-label">I am a:</label>
+                            <select class="form-select" id="userType" required>
+                                <option value="">Select user type</option>
+                                <option value="pwd">Person with Disability</option>
+                                <option value="doctor">Doctor/Therapist</option>
+                                <option value="client">Client/Freelance Employer</option>
+                                <option value="trainer">Trainer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" class="text-decoration-none">Don't have an account? Sign up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade glass-modal" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white">Login to Able Connect</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginUserType" class="form-label text-white">I am a:</label>
+                            <select class="form-select" id="loginUserType" required>
+                                <option value="">Select user type</option>
+                                <option value="pwd">Person with Disability</option>
+                                <option value="doctor">Doctor/Therapist</option>
+                                <option value="client">Client/Freelance Employer</option>
+                                <option value="trainer">Trainer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label text-white">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label text-white">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" class="text-white text-decoration-none" data-bs-toggle="modal" data-bs-target="#signupModal" data-bs-dismiss="modal">Don't have an account? Sign up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal fade glass-modal" id="signupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white">Sign Up for Able Connect</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="signupForm">
+                        <div class="mb-3">
+                            <label class="form-label text-white d-block mb-2">I am a:</label>
+                            <div class="user-type-toggle">
+                                <input type="radio" id="signupPWD" name="signupUserType" value="pwd" checked>
+                                <label for="signupPWD">PWD</label>
+                                <input type="radio" id="signupClient" name="signupUserType" value="client">
+                                <label for="signupClient">Client</label>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="disabilityTypeContainer" style="display: none;">
+                            <label for="disabilityType" class="form-label text-white">Disability Type:</label>
+                            <select class="form-control" id="disabilityType" name="disabilityType">
+                                <option value="">Select disability type</option>
+                                <option value="hearing">Hearing</option>
+                                <option value="visual">Visual</option>
+                                <option value="physical">Physical</option>
+                                <option value="intellectual">Intellectual</option>
+                                <option value="autism">Autism</option>
+                                <option value="learning">Learning Disabilities</option>
+                                <option value="psychological">Psychological</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="clientServiceTypeContainer" style="display: none;">
+                            <label class="form-label text-white d-block mb-2">Service Type:</label>
+                            <div class="user-type-toggle">
+                                <input type="radio" id="signupFreelance" name="clientServiceType" value="freelance">
+                                <label for="signupFreelance">Freelance Jobs</label>
+                                <input type="radio" id="signupMedical" name="clientServiceType" value="medical">
+                                <label for="signupMedical">Medical Services</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="signupName" class="form-label text-white">Full Name</label>
+                            <input type="text" class="form-control" id="signupName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="signupEmail" class="form-label text-white">Email</label>
+                            <input type="email" class="form-control" id="signupEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="signupPassword" class="form-label text-white">Password</label>
+                            <input type="password" class="form-control" id="signupPassword" required>
+                            <div class="password-strength" id="passwordStrength" style="display: none;">
+                                <h6>Password Requirements:</h6>
+                                <div class="strength-requirement unmet" id="lengthReq">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    At least 8 characters
+                                </div>
+                                <div class="strength-requirement unmet" id="uppercaseReq">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    At least 1 uppercase letter
+                                </div>
+                                <div class="strength-requirement unmet" id="numberReq">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    At least 1 number
+                                </div>
+                                <div class="strength-requirement unmet" id="specialReq">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    At least 1 special character
+                                </div>
+                                <div class="password-strength-bar">
+                                    <div class="password-strength-fill" id="strengthBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="signupConfirmPassword" class="form-label text-white">Confirm Password</label>
+                            <input type="password" class="form-control" id="signupConfirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" class="text-white text-decoration-none" data-bs-toggle="modal" data-bs-target="#loginModal" data-bs-dismiss="modal">Already have an account? Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-social-icons">
+                    <a href="https://facebook.com" target="_blank" class="social-icon" aria-label="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="https://twitter.com" target="_blank" class="social-icon" aria-label="Twitter/X">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                    <a href="https://wa.me" target="_blank" class="social-icon" aria-label="WhatsApp">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                    <a href="https://linkedin.com" target="_blank" class="social-icon" aria-label="LinkedIn">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                </div>
+                <div class="footer-copyright">
+                    <p class="mb-0">&copy; 2024 Able Connect. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Chat Icon -->
+    <div class="floating-chat-icon" id="floatingChatIcon">
+        <i class="bi bi-chat-dots-fill"></i>
+    </div>
+
+    <!-- Floating Chat Popup -->
+    <div class="floating-chat-popup" id="floatingChatPopup">
+        <div class="chat-popup-header">
+            <h6 class="mb-0">Chat</h6>
+            <button class="btn-close-chat" id="closeChatPopup">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="chat-popup-body" id="chatPopupBody">
+            <!-- Chat Sidebar -->
+            <div class="chat-sidebar-mini" id="chatSidebarMini">
+                <div class="p-2">
+                    <h6 class="mb-2" style="font-size: 0.9rem;">Conversations</h6>
+                    <div class="input-group mb-2" style="height: 30px;">
+                        <input type="text" class="form-control form-control-sm" placeholder="Search..." id="chatSearchInput" style="font-size: 0.8rem;">
+                        <button class="btn btn-outline-secondary btn-sm" type="button" style="font-size: 0.8rem;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    <div class="chat-list-mini" id="chatListMini">
+                        <!-- Chat list will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Main Area -->
+            <div class="chat-main-mini" id="chatMainMini" style="display: none;">
+                <div class="chat-container-mini d-flex flex-column" style="height: 100%;">
+                    <!-- Chat Header -->
+                    <div class="chat-header-mini p-2 border-bottom">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <div class="chat-avatar me-2" style="width: 35px; height: 35px; font-size: 1.2rem;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0" id="chatUserNameMini" style="font-size: 0.9rem;">Select a conversation</h6>
+                                    <small class="text-muted" id="chatUserStatusMini" style="font-size: 0.75rem;">Online</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary" id="backToChatList" style="font-size: 0.75rem;">
+                                <i class="bi bi-arrow-left"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-messages-mini p-2 flex-grow-1 overflow-auto" id="chatMessagesMini" style="max-height: 400px;">
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-chat-dots d-block mb-2"></i>
+                            <p style="font-size: 0.85rem;">Select a conversation to start chatting</p>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="chat-input-mini p-2 border-top">
+                        <form id="chatFormMini" class="d-flex">
+                            <input type="text" class="form-control form-control-sm me-2" id="messageInputMini" placeholder="Type your message..." disabled style="font-size: 0.85rem;">
+                            <button type="submit" class="btn btn-primary btn-sm" id="sendBtnMini" disabled style="font-size: 0.85rem;">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/feed.js"></script>
+    <script src="js/floating-chat.js"></script>
+    <script>
+        function toggleMenu(){
+            const menu = document.getElementById('mobileMenu');
+            const btn  = document.getElementById('hamburger');
+            const isOpen = menu.classList.toggle('open');
+            btn.setAttribute('aria-expanded', String(isOpen));
+        }
+    </script>
+</body>
+</html>
+

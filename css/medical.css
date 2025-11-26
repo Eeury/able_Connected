@@ -1,0 +1,48 @@
+/* Medical Page Specific Styles */
+
+/* Medical Professional Cards */
+.medical-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.medical-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.medical-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--dark-green);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 15px;
+}
+
+.medical-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 5px;
+}
+
+.medical-specialty {
+    color: var(--dark-green);
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.medical-rating {
+    color: #FFA500;
+    margin-bottom: 10px;
+}
+
