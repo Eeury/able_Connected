@@ -68,13 +68,31 @@ async function apiCall(endpoint, method = 'GET', data = null, requiresAuth = fal
             options.body = JSON.stringify(data);
         }
 
-        console.log('API Request:', { endpoint, method, data });
+        console.log('API Request:', { endpoint, method, data: data ? JSON.stringify(data) : null });
         const response = await fetch(endpoint, options);
 
         // Handle response
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            console.error('API Error Response:', errorData);
+            let errorData = {};
+            let responseText = '';
+            
+            try {
+                responseText = await response.text();
+                try {
+                    errorData = JSON.parse(responseText);
+                    console.error('API Error Response (JSON):', errorData);
+                } catch (e) {
+                    console.error('API Error Response (Text):', responseText);
+                    // If it's a 500 error, the text might be an HTML error page
+                    if (response.status === 500) {
+                        errorData = { message: `Server Error (500): The server encountered an internal error. Check console for details.` };
+                    } else {
+                        errorData = { message: `HTTP Error ${response.status}: ${responseText.substring(0, 100)}` };
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to read error response');
+            }
 
             // Extract detailed error message
             let errorMessage = `HTTP error! status: ${response.status}`;
@@ -84,7 +102,9 @@ async function apiCall(endpoint, method = 'GET', data = null, requiresAuth = fal
                 errorMessage = errorData.message;
             } else if (errorData.detail) {
                 errorMessage = errorData.detail;
-            } else if (typeof errorData === 'object') {
+            } else if (errorData.non_field_errors) {
+                errorMessage = Array.isArray(errorData.non_field_errors) ? errorData.non_field_errors.join(', ') : errorData.non_field_errors;
+            } else if (typeof errorData === 'object' && Object.keys(errorData).length > 0) {
                 // Handle field-specific errors
                 const fieldErrors = [];
                 for (const [field, errors] of Object.entries(errorData)) {
@@ -97,6 +117,9 @@ async function apiCall(endpoint, method = 'GET', data = null, requiresAuth = fal
                 if (fieldErrors.length > 0) {
                     errorMessage = fieldErrors.join('; ');
                 }
+            } else if (responseText) {
+                 // Fallback to text if no JSON structure found
+                 errorMessage = `Server Error: ${responseText.substring(0, 200)}`;
             }
 
             throw new Error(errorMessage);
