@@ -212,7 +212,8 @@ async function logout() {
 // Authentication state management
 function checkAuthenticationState() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    const isAuthenticated = currentUser && currentUser.name && currentUser.name !== 'Anonymous User';
+    // Check for token to determine authentication state
+    const isAuthenticated = currentUser && currentUser.token;
 
     updateUIForAuthState(isAuthenticated);
     return isAuthenticated;
@@ -227,76 +228,85 @@ function updateUIForAuthState(isAuthenticated) {
 
     // Get current user data
     const currentUser = isAuthenticated ? JSON.parse(localStorage.getItem('currentUser')) : null;
-    const isClient = currentUser && currentUser.userType === 'client';
+    const userType = currentUser ? currentUser.userType : null;
 
-    // Hide/show navigation items
+    // Navigation Logic
     const navItems = document.querySelectorAll('.nav-bottom a');
     navItems.forEach(item => {
         const href = item.getAttribute('href');
-        const hasAboutClass = item.classList.contains('nav-about');
-        const hasServicesClass = item.classList.contains('nav-services');
+        const normalizedHref = href ? href.split('/').pop() : '';
+        const isHome = normalizedHref === 'index.html' || normalizedHref === '';
+        const isAbout = item.classList.contains('nav-about');
+        const isServices = item.classList.contains('nav-services'); // This is the section link on index
 
-        if (isClient && isAuthenticated) {
-            // For clients: Show only Home, Tubonge, Freelance, Medical
-            const normalizedHref = href ? href.split('/').pop() : '';
-            if (normalizedHref === 'index.html' || normalizedHref === 'feed.html') {
-                item.style.display = 'block';
-            } else if (normalizedHref === 'client-freelance.html' || normalizedHref === 'client-medical.html') {
+        if (!isAuthenticated) {
+            // Guest: Home, About, Services (section)
+            if (isHome || isAbout || isServices) {
                 item.style.display = 'block';
             } else {
-                // Hide all other links for clients
-                item.style.display = 'none';
-            }
-        } else if (isAuthenticated && !isClient) {
-            // For non-client authenticated users: Show PWD-specific links
-            if (href === 'feed.html') {
-                item.style.display = 'block';
-            } else if (href === 'jobs.html') {
-                item.style.display = 'block';
-            } else if (href === 'medical.html') {
-                item.style.display = 'block';
-            } else if (href === 'client-freelance.html' || href === 'client-medical.html') {
-                item.style.display = 'none';
-            } else if (hasAboutClass || hasServicesClass) {
                 item.style.display = 'none';
             }
         } else {
-            // For non-authenticated users: Show default links
-            if (href === 'feed.html' || href === 'jobs.html' || href === 'medical.html' ||
-                href === 'client-freelance.html' || href === 'client-medical.html') {
-                item.style.display = 'none';
-            } else if (hasAboutClass || hasServicesClass) {
-                item.style.display = 'block';
+            // Authenticated
+            if (userType === 'client') {
+                // Client: Jobs (client-freelance.html), Services (client-medical.html)
+                if (normalizedHref === 'client-freelance.html' || normalizedHref === 'client-medical.html' || normalizedHref === 'feed.html') {
+                    item.style.display = 'block';
+                    if (normalizedHref === 'client-freelance.html') item.textContent = 'Jobs';
+                    if (normalizedHref === 'client-medical.html') item.textContent = 'Services';
+                } else {
+                    item.style.display = 'none';
+                }
+            } else {
+                // PWD: Medical (medical.html), Freelance (jobs.html)
+                if (normalizedHref === 'medical.html' || normalizedHref === 'jobs.html' || normalizedHref === 'feed.html') {
+                    item.style.display = 'block';
+                    if (normalizedHref === 'jobs.html') item.textContent = 'Freelance';
+                    if (normalizedHref === 'medical.html') item.textContent = 'Medical';
+                } else {
+                    item.style.display = 'none';
+                }
             }
         }
     });
 
-    // Update auth buttons text if user is logged in
-    if (isAuthenticated) {
-        const authLinks = document.querySelectorAll('.auth-links a');
-        if (authLinks.length >= 2 && currentUser) {
-            authLinks[0].textContent = `Welcome, ${currentUser.name}`;
-            authLinks[0].style.pointerEvents = 'none';
-            authLinks[0].style.cursor = 'default';
-            authLinks[0].removeAttribute('data-bs-toggle');
-            authLinks[0].removeAttribute('data-bs-target');
-
-            authLinks[1].textContent = 'Logout';
-            authLinks[1].removeAttribute('data-bs-toggle');
-            authLinks[1].removeAttribute('data-bs-target');
-            authLinks[1].onclick = function (e) {
-                e.preventDefault();
-                logout();
-            }
+    // Auth Buttons Logic
+    const authLinksContainer = document.querySelector('.auth-links');
+    if (authLinksContainer) {
+        if (isAuthenticated) {
+            // Show Logout only. Remove Welcome message.
+            // Use name from storage or fallback
+            const displayName = currentUser.name && currentUser.name !== 'Anonymous User' ? currentUser.name : 'User';
+            authLinksContainer.innerHTML = `<a href="#" onclick="logout(event)">Logout</a>`;
+        } else {
+            // Show Login/Signup
+            authLinksContainer.innerHTML = `
+                <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Log in</a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#signupModal">Sign up</a>
+            `;
         }
     }
+}
+
+// Global logout function wrapper for inline onclick
+window.logout = function (e) {
+    if (e) e.preventDefault();
+    logout();
 }
 
 // Initialize authentication state on page load
 document.addEventListener('DOMContentLoaded', function () {
     // Small delay to ensure DOM is fully loaded
     setTimeout(() => {
-        checkAuthenticationState();
+        const isAuthenticated = checkAuthenticationState();
+
+        // Page Protection Logic
+        const currentPage = window.location.pathname.split('/').pop();
+        const isProtectedPage = currentPage !== 'index.html' && currentPage !== '' && currentPage !== 'login.html' && currentPage !== 'signup.html'; // Add other public pages if any
+
+        if (isProtectedPage && !isAuthenticated) {
+            window.location.href = 'index.html';
+        }
     }, 100);
 });
 
@@ -318,16 +328,27 @@ function initializeLoginForm() {
                     user_type: userType  // Backend uses snake_case
                 });
 
+                console.log('Login response:', response);
+                console.log('User object from backend:', response.user);
+
+                // Extract user name with multiple fallbacks
+                const userName = response.user.name || response.user.full_name || response.user.username || response.user.email?.split('@')[0] || 'User';
+
+                console.log('Extracted user name:', userName);
+
                 // Save user data and token from backend
                 const userData = {
                     id: response.user.id || response.user._id,
-                    name: response.user.name,
+                    name: userName,
                     email: response.user.email,
+                    username: response.user.username || userName,
                     userType: response.user.user_type || userType,
-                    avatar: response.user.avatar || response.user.name.charAt(0).toUpperCase(),
+                    avatar: response.user.avatar || userName.charAt(0).toUpperCase(),
                     token: response.token,
                     joinDate: response.user.created_at || new Date().toISOString()
                 };
+
+                console.log('Storing userData:', userData);
 
                 // Save user data
                 localStorage.setItem('currentUser', JSON.stringify(userData));
@@ -339,19 +360,13 @@ function initializeLoginForm() {
                 // Update UI for authenticated state
                 updateUIForAuthState(true);
 
-                // Redirect clients to feed.html
-                if (userType === 'client') {
+                // Redirect ALL users to feed.html with a small delay to ensure storage is set
+                setTimeout(() => {
                     window.location.href = 'feed.html';
-                    return;
-                }
-
-                // Reload current user if on feed page
-                if (typeof loadCurrentUser === 'function') {
-                    loadCurrentUser();
-                }
+                }, 100);
             } catch (error) {
-                console.error('Login error:', error);
-                showNotification(`Login failed: ${error.message || 'Please check your credentials and try again.'}`, 'danger');
+                // console.error('Login error:', error); // Removed sensitive log
+                showNotification(`Login failed: ${error.message || 'Please check your credentials and try again.'} `, 'danger');
             }
         });
     }
@@ -453,18 +468,29 @@ function initializeSignupForm() {
                 // Call backend API for signup
                 const response = await apiCall(API_ENDPOINTS.signup, 'POST', signupData);
 
+                console.log('Signup response:', response);
+                console.log('User object from backend:', response.user);
+
+                // Extract user name with multiple fallbacks  
+                const userName = response.user.name || response.user.full_name || response.user.username || response.user.email?.split('@')[0] || name;
+
+                console.log('Extracted user name:', userName);
+
                 // Save user data and token from backend
                 const userData = {
                     id: response.user.id || response.user._id,
-                    name: response.user.name,
+                    name: userName,
                     email: response.user.email,
+                    username: response.user.username || userName,
                     userType: response.user.user_type || userType,
                     serviceType: response.user.service_type,
                     disabilityType: response.user.disability_type,
-                    avatar: response.user.avatar || response.user.name.charAt(0).toUpperCase(),
+                    avatar: response.user.avatar || userName.charAt(0).toUpperCase(),
                     token: response.token,
                     joinDate: response.user.created_at || new Date().toISOString()
                 };
+
+                console.log('Storing userData:', userData);
 
                 // Save user data
                 localStorage.setItem('currentUser', JSON.stringify(userData));
@@ -476,18 +502,17 @@ function initializeSignupForm() {
                 // Update UI for authenticated state
                 updateUIForAuthState(true);
 
-                // Redirect clients to feed.html
-                if (userType === 'client') {
+                // Redirect ALL users to feed.html with a small delay to ensure storage is set
+                setTimeout(() => {
                     window.location.href = 'feed.html';
-                } else {
-                    // Reload current user if on feed page
-                    if (typeof loadCurrentUser === 'function') {
-                        loadCurrentUser();
-                    }
-                }
+                }, 100);
             } catch (error) {
-                console.error('Signup error:', error);
-                showNotification(`Signup failed: ${error.message || 'Please try again.'}`, 'danger');
+                // console.error('Signup error:', error); // Removed sensitive log
+                let errorMessage = error.message || 'Please try again.';
+                if (errorMessage.includes('username: Use a different Username')) {
+                    errorMessage = 'Use a different Username';
+                }
+                showNotification(`Signup failed: ${errorMessage} `, 'danger');
             }
         });
     }
@@ -590,14 +615,14 @@ function sendChatMessage() {
 
     const message = input.value;
     const messageHTML = `
-        <div class="message sent mb-3">
-            <div class="d-flex justify-content-end">
-                <div class="message-bubble" style="background: var(--dark-green); color: white; padding: 10px 15px; border-radius: 18px; max-width: 70%;">
-                    ${message}
-                </div>
-            </div>
-        </div>
-    `;
+                    < div class="message sent mb-3" >
+                        <div class="d-flex justify-content-end">
+                            <div class="message-bubble" style="background: var(--dark-green); color: white; padding: 10px 15px; border-radius: 18px; max-width: 70%;">
+                                ${message}
+                            </div>
+                        </div>
+        </div >
+                    `;
 
     if (body.innerHTML.includes('Select a conversation')) {
         body.innerHTML = messageHTML;
@@ -615,12 +640,12 @@ function showNotification(message, type = 'info') {
     const container = document.getElementById('notificationContainer') || createNotificationContainer();
 
     const alertDiv = document.createElement('div');
-    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.className = `alert alert - ${type} alert - dismissible fade show`;
     alertDiv.role = 'alert';
     alertDiv.innerHTML = `
         ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    `;
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
 
     container.appendChild(alertDiv);
 

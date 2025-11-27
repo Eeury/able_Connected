@@ -50,9 +50,7 @@ async function apiCall(endpoint, method = 'GET', data = null, requiresAuth = fal
     try {
         const options = {
             method: method,
-            headers: {
-                'Content-Type': 'application/json',
-            }
+            headers: {}
         };
 
         // Add authentication token if required
@@ -65,17 +63,25 @@ async function apiCall(endpoint, method = 'GET', data = null, requiresAuth = fal
 
         // Add body for POST/PUT requests
         if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-            options.body = JSON.stringify(data);
+            // Check if data is FormData (for file uploads)
+            if (data instanceof FormData) {
+                // Don't set Content-Type - browser will set it with boundary
+                options.body = data;
+            } else {
+                // JSON data
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(data);
+            }
         }
 
-        console.log('API Request:', { endpoint, method, data: data ? JSON.stringify(data) : null });
+        // console.log('API Request:', { endpoint, method, data: data ? JSON.stringify(data) : null }); // Removed sensitive log
         const response = await fetch(endpoint, options);
 
         // Handle response
         if (!response.ok) {
             let errorData = {};
             let responseText = '';
-            
+
             try {
                 responseText = await response.text();
                 try {
@@ -118,15 +124,15 @@ async function apiCall(endpoint, method = 'GET', data = null, requiresAuth = fal
                     errorMessage = fieldErrors.join('; ');
                 }
             } else if (responseText) {
-                 // Fallback to text if no JSON structure found
-                 errorMessage = `Server Error: ${responseText.substring(0, 200)}`;
+                // Fallback to text if no JSON structure found
+                errorMessage = `Server Error: ${responseText.substring(0, 200)}`;
             }
 
             throw new Error(errorMessage);
         }
 
         const responseData = await response.json();
-        console.log('API Success Response:', responseData);
+        // console.log('API Success Response:', responseData); // Removed sensitive log
         return responseData;
     } catch (error) {
         console.error('API call error:', error);
